@@ -1,0 +1,123 @@
+/* ============================================================
+   StadiumIQ AI — design tokens & custom utilities
+   Hand-authored for the scaffold. When you're ready, swap this
+   for the real Tailwind CLI build described in the project guide
+   (@import "tailwindcss" prefix(tw); + @custom-variant dark).
+   ============================================================ */
+
+:root {
+  --siq-bg: #0b1220;
+  --siq-bg-elevated: #111a2e;
+  --siq-text: #f5f7fa;
+  --siq-text-muted: #9aa5b8;
+  --siq-accent-live: #22c55e;
+  --siq-accent-warn: #f59e0b;
+  --siq-border: rgba(245, 247, 250, 0.12);
+  --siq-glass: rgba(245, 247, 250, 0.06);
+  --siq-radius: 18px;
+  --font-display: "Space Grotesk", system-ui, sans-serif;
+  --font-body: "Inter", system-ui, sans-serif;
+  --font-mono: "IBM Plex Mono", "SFMono-Regular", monospace;
+}
+
+[data-bs-theme="light"] {
+  --siq-bg: #f5f7fa;
+  --siq-bg-elevated: #ffffff;
+  --siq-text: #0b1220;
+  --siq-text-muted: #4b5563;
+  --siq-border: rgba(11, 18, 32, 0.1);
+  --siq-glass: rgba(11, 18, 32, 0.04);
+}
+
+body {
+  background: var(--siq-bg);
+  color: var(--siq-text);
+  font-family: var(--font-body);
+  transition: background 0.25s ease, color 0.25s ease;
+}
+
+h1, h2, h3, .siq-display {
+  font-family: var(--font-display);
+  letter-spacing: -0.02em;
+}
+
+.siq-mono { font-family: var(--font-mono); }
+
+.glass-panel {
+  background: var(--siq-glass);
+  border: 1px solid var(--siq-border);
+  border-radius: var(--siq-radius);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+}
+
+.siq-hero { position: relative; overflow: hidden; }
+.siq-hero::before {
+  content: "";
+  position: absolute;
+  inset: -20% -10% auto -10%;
+  height: 140%;
+  background: radial-gradient(ellipse at top, rgba(245, 247, 250, 0.14), transparent 60%);
+  pointer-events: none;
+}
+
+.siq-ticker {
+  display: flex;
+  gap: 2rem;
+  overflow-x: auto;
+  padding: 0.9rem 1.25rem;
+  border-top: 1px solid var(--siq-border);
+  border-bottom: 1px solid var(--siq-border);
+  font-family: var(--font-mono);
+  font-size: 0.85rem;
+  color: var(--siq-text-muted);
+}
+.siq-ticker strong { color: var(--siq-text); font-size: 1rem; }
+.siq-ticker .is-live { color: var(--siq-accent-live); }
+
+.siq-nav {
+  background: var(--siq-glass);
+  border-bottom: 1px solid var(--siq-border);
+  backdrop-filter: blur(16px);
+}
+.siq-nav .nav-link { color: var(--siq-text-muted) !important; font-weight: 500; }
+.siq-nav .nav-link.active { color: var(--siq-text) !important; }
+
+.siq-btn-primary {
+  background: var(--siq-text);
+  color: var(--siq-bg);
+  border: none;
+  border-radius: 999px;
+  font-weight: 600;
+  padding: 0.65rem 1.4rem;
+}
+.siq-btn-primary:hover { opacity: 0.9; color: var(--siq-bg); }
+
+.siq-sos {
+  position: fixed;
+  bottom: 1.5rem;
+  right: 1.5rem;
+  z-index: 1050;
+  background: #ef4444;
+  color: #fff;
+  border-radius: 999px;
+  width: 64px;
+  height: 64px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 700;
+  border: none;
+  animation: siq-pulse 2s infinite;
+}
+@keyframes siq-pulse {
+  0% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.55); }
+  70% { box-shadow: 0 0 0 18px rgba(239, 68, 68, 0); }
+  100% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0); }
+}
+
+.siq-card-fade { opacity: 0; }
+
+@media (max-width: 767px) {
+  .siq-ticker { font-size: 0.75rem; gap: 1.25rem; }
+}

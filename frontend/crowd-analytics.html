@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en" data-bs-theme="dark">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Live Crowd Analytics — StadiumIQ AI</title>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet">
+<link href="css/custom.css" rel="stylesheet">
+</head>
+<body>
+<div id="navbar-root"></div>
+<div class="container py-4">
+  <h1 class="siq-display h4 mb-3">Live Crowd Analytics <span class="badge" style="background:var(--siq-accent-live);">STAFF</span></h1>
+  <div class="row g-4">
+    <div class="col-lg-6">
+      <div class="glass-panel p-3">
+        <p class="small mb-2" style="color:var(--siq-text-muted);">Zone heatmap</p>
+        <canvas id="heatmap" width="360" height="240" style="width:100%;"></canvas>
+      </div>
+    </div>
+    <div class="col-lg-6">
+      <div class="glass-panel p-3">
+        <p class="small mb-2" style="color:var(--siq-text-muted);">Density trend (next 15 min forecast via Python /api/predict-density)</p>
+        <canvas id="trendChart" height="200"></canvas>
+      </div>
+    </div>
+  </div>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script type="module">
+  import { Navbar, bindNavbarAuth } from "./src/components/navbar.js";
+  import { requireAuth } from "./src/hooks/useAuth.js";
+  import { initTheme, bindThemeToggle } from "./src/hooks/useTheme.js";
+  import { useCrowdData } from "./src/hooks/useCrowdData.js";
+  import { predictDensityLocally } from "./src/utils/crowdAlgorithm.js";
+
+  const user = await requireAuth(); // redirects to login.html if not signed in
+
+  document.getElementById("navbar-root").innerHTML = Navbar("crowd-analytics.html", user);
+  bindNavbarAuth();
+  initTheme(); bindThemeToggle();
+
+  const canvas = document.getElementById("heatmap");
+  const ctx = canvas.getContext("2d");
+  const zones = [["A",0,0],["B",180,0],["C",0,120],["D",180,120]];
+
+  function drawHeatmap(data) {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    zones.forEach(([z, x, y]) => {
+      const v = data[z] / 100;
+      ctx.fillStyle = `rgb(${Math.round(255 * v)}, ${Math.round(200 * (1 - v))}, 80)`;
+      ctx.fillRect(x, y, 180, 120);
+      ctx.fillStyle = "#0b1220";
+      ctx.font = "14px sans-serif";
+      ctx.fillText(`Zone ${z}: ${data[z]}%`, x + 10, y + 24);
+    });
+  }
+
+  const history = [];
+  const trendCtx = document.getElementById("trendChart");
+  const chart = new Chart(trendCtx, {
+    type: "line",
+    data: { labels: [], datasets: [{ label: "Avg density %", data: [], borderColor: "#22c55e", tension: 0.3 }] },
+    options: { responsive: true, scales: { y: { min: 0, max: 100 } } },
+  });
+
+  useCrowdData((data) => {
+    drawHeatmap(data);
+    const avg = Object.values(data).reduce((a, b) => a + b, 0) / 4;
+    history.push(avg);
+    if (history.length > 20) history.shift();
+    chart.data.labels.push(new Date().toLocaleTimeString());
+    if (chart.data.labels.length > 20) chart.data.labels.shift();
+    chart.data.datasets[0].data = history;
+    chart.update();
+  });
+</script>
+</body>
+</html>

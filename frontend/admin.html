@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en" data-bs-theme="dark">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Admin Dashboard — StadiumIQ AI</title>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet">
+<link href="css/custom.css" rel="stylesheet">
+</head>
+<body>
+<div id="navbar-root"></div>
+<div class="container py-4">
+  <h1 class="siq-display h4 mb-3">Admin Dashboard <span class="badge" style="background:var(--siq-accent-warn); color:#0b1220;">ADMIN</span></h1>
+  <div class="row g-4 mb-4" id="stat-grid"></div>
+
+  <div class="row g-4">
+    <div class="col-lg-6">
+      <div class="glass-panel p-3">
+        <h2 class="h6 mb-3">Ticket Scanner</h2>
+        <input id="qr-payload" class="form-control mb-2" placeholder="Paste QR payload: ticketId:signature">
+        <button id="scan-btn" class="btn siq-btn-primary w-100">Validate Ticket</button>
+        <p id="scan-result" class="siq-mono small mt-2 mb-0"></p>
+      </div>
+    </div>
+    <div class="col-lg-6">
+      <div class="glass-panel p-3">
+        <h2 class="h6 mb-3">Maintenance Requests</h2>
+        <ul class="list-unstyled small mb-0" id="maintenance-list"></ul>
+      </div>
+    </div>
+  </div>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js"></script>
+<script type="module">
+  import { Navbar, bindNavbarAuth } from "./src/components/navbar.js";
+  import { requireAuth } from "./src/hooks/useAuth.js";
+  import { GlassCard } from "./src/components/glassCard.js";
+  import { initTheme, bindThemeToggle } from "./src/hooks/useTheme.js";
+  import { checkScannedPayload } from "./src/services/ticketService.js";
+
+  const user = await requireAuth(); // redirects to login.html if not signed in
+
+  document.getElementById("navbar-root").innerHTML = Navbar("admin.html", user);
+  bindNavbarAuth();
+  initTheme(); bindThemeToggle();
+
+  document.getElementById("stat-grid").innerHTML = [
+    GlassCard({ title: "42,180", body: "Total visitors today" }),
+    GlassCard({ title: "3", body: "Active incidents" }),
+    GlassCard({ title: "$18,240", body: "Food revenue today" }),
+    GlassCard({ title: "76%", body: "Stadium occupancy" }),
+  ].map((c) => `<div class="col-md-3">${c}</div>`).join("");
+
+  document.getElementById("maintenance-list").innerHTML = [
+    ["Section 114 handrail", "In Progress"],
+    ["Gate C turnstile #2", "Open"],
+    ["Concourse light — Level 2", "Resolved"],
+  ].map(([task, status]) => `<li class="d-flex justify-content-between border-bottom py-2" style="border-color:var(--siq-border) !important;"><span>${task}</span><span class="siq-mono">${status}</span></li>`).join("");
+
+  document.getElementById("scan-btn").addEventListener("click", async () => {
+    const payload = document.getElementById("qr-payload").value.trim();
+    const result = document.getElementById("scan-result");
+    if (!payload) return;
+    const { valid, reason } = await checkScannedPayload(payload);
+    result.textContent = valid ? "✅ Valid ticket." : `❌ Invalid ticket. ${reason || "Signature mismatch — possible forgery."}`;
+    result.style.color = valid ? "#22c55e" : "#ef4444";
+  });
+
+  import("https://cdn.jsdelivr.net/npm/motion@latest/+esm").then(({ animate, stagger }) => {
+    animate(".siq-card-fade", { opacity: [0, 1], y: [16, 0] }, { delay: stagger(0.08), duration: 0.4 });
+  }).catch(() => {});
+</script>
+</body>
+</html>

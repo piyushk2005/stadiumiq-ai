@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en" data-bs-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>StadiumIQ AI — Every fan question, answered</title>
+<link rel="manifest" href="manifest.json">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;500;600&family=IBM+Plex+Mono:wght@500&display=swap" rel="stylesheet">
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet">
+<link href="css/custom.css" rel="stylesheet">
+</head>
+<body>
+
+<div id="navbar-root"></div>
+
+<section class="siq-hero py-5">
+  <div class="container py-5">
+    <div class="row align-items-center">
+      <div class="col-lg-7">
+        <span class="badge siq-mono mb-3" style="background: var(--siq-accent-warn); color:#0b1220;">FIFA WORLD CUP 2026 · AI STADIUM ASSISTANT</span>
+        <h1 class="display-4 fw-bold mb-3" data-i18n="heroTitle">Every fan question, answered before they finish asking.</h1>
+        <p class="fs-5 mb-4" style="color: var(--siq-text-muted);" data-i18n="heroSubtitle">
+          StadiumIQ AI is the assistant running quietly behind your World Cup 2026 experience.
+        </p>
+        <div class="d-flex flex-wrap gap-3">
+          <a href="chat.html" class="btn siq-btn-primary btn-lg" data-i18n="ctaPrimary">Ask StadiumIQ AI</a>
+          <a href="dashboard.html" class="btn btn-outline-light btn-lg rounded-pill" data-i18n="ctaSecondary">View Live Dashboard</a>
+        </div>
+      </div>
+      <div class="col-lg-5 mt-5 mt-lg-0">
+        <div class="glass-panel p-4">
+          <p class="siq-mono small mb-2" style="color: var(--siq-text-muted);">LIVE — GATE STATUS</p>
+          <div id="hero-gate-status" class="d-flex flex-column gap-2 siq-mono"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Signature element: the scoreboard ticker -->
+  <div class="siq-ticker">
+    <span>KICKOFF <strong id="ticker-kickoff">--:--</strong></span>
+    <span>AVG WAIT <strong id="ticker-wait">-- min</strong></span>
+    <span>CROWD DENSITY <strong id="ticker-density">--%</strong></span>
+    <span class="is-live">● LIVE</span>
+  </div>
+</section>
+
+<section class="container py-5">
+  <h2 class="siq-display h3 mb-4">One assistant, three audiences</h2>
+  <div class="row g-4" id="persona-grid"></div>
+</section>
+
+<div id="footer-root"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js"></script>
+<script type="module">
+  import { Navbar, bindNavbarAuth } from "./src/components/navbar.js";
+  import { Footer } from "./src/components/footer.js";
+  import { GlassCard } from "./src/components/glassCard.js";
+  import { initTheme, bindThemeToggle } from "./src/hooks/useTheme.js";
+  import { applyTranslations } from "./src/utils/i18n.js";
+  import { GATES } from "./src/utils/constants.js";
+  import { useAuth } from "./src/hooks/useAuth.js"; // landing page stays public — just reflects sign-in state, no redirect
+
+  useAuth((user) => {
+    document.getElementById("navbar-root").innerHTML = Navbar("index.html", user);
+    bindNavbarAuth();
+  });
+  document.getElementById("footer-root").innerHTML = Footer();
+  initTheme();
+  bindThemeToggle();
+  applyTranslations();
+
+  document.getElementById("hero-gate-status").innerHTML = GATES
+    .map((g) => `<span>${g} — ${Math.floor(Math.random() * 12)} min queue</span>`)
+    .join("");
+
+  document.getElementById("persona-grid").innerHTML = [
+    GlassCard({ badge: "VISITORS", title: "Find, order, relax", body: "Seat finder, food ordering, queue predictions, and an AI chatbot that knows the whole venue." }),
+    GlassCard({ badge: "STAFF", title: "See it before it's a problem", body: "Live crowd heatmaps, density forecasts, incident reporting, and instant emergency alerts." }),
+    GlassCard({ badge: "ADMIN", title: "Everything, at a glance", body: "Ticket intelligence, occupancy, revenue, and maintenance — one dashboard for the whole event." }),
+  ].map((card) => `<div class="col-md-4">${card}</div>`).join("");
+
+  document.getElementById("ticker-kickoff").textContent = "18:32";
+  document.getElementById("ticker-wait").textContent = "6 min";
+  document.getElementById("ticker-density").textContent = "62%";
+
+  import("https://cdn.jsdelivr.net/npm/motion@latest/+esm").then(({ animate, stagger }) => {
+    animate(".siq-card-fade", { opacity: [0, 1], y: [16, 0] }, { delay: stagger(0.1), duration: 0.5 });
+  }).catch(() => {});
+
+  if ("serviceWorker" in navigator) navigator.serviceWorker.register("service-worker.js").catch(() => {});
+</script>
+</body>
+</html>

@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en" data-bs-theme="dark">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Emergency Help — StadiumIQ AI</title>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet">
+<link href="css/custom.css" rel="stylesheet">
+</head>
+<body>
+<div id="navbar-root"></div>
+<div class="container py-5" style="max-width:560px;">
+  <h1 class="siq-display h4 mb-3">Emergency Help</h1>
+  <div class="glass-panel p-4 text-center mb-4">
+    <button id="sos-big" class="siq-sos position-relative" style="position:static; width:120px; height:120px; font-size:1.3rem;">SOS</button>
+    <p class="mt-3 mb-0" style="color:var(--siq-text-muted);">Tap and hold to alert the nearest staff member with your seat location.</p>
+  </div>
+  <div id="alert-status" class="alert d-none" role="alert"></div>
+  <form id="lost-found-form" class="glass-panel p-4">
+    <h2 class="h6 siq-display mb-3">Lost &amp; Found Assistant</h2>
+    <input class="form-control mb-2" id="lf-desc" placeholder="Describe what you lost and where" required>
+    <button class="btn siq-btn-primary w-100" type="submit">Report to Staff</button>
+  </form>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js"></script>
+<script type="module">
+  import { Navbar, bindNavbarAuth } from "./src/components/navbar.js";
+  import { requireAuth } from "./src/hooks/useAuth.js";
+  import { initTheme, bindThemeToggle } from "./src/hooks/useTheme.js";
+
+  const user = await requireAuth(); // redirects to login.html if not signed in
+
+  document.getElementById("navbar-root").innerHTML = Navbar("emergency.html", user);
+  bindNavbarAuth();
+  initTheme(); bindThemeToggle();
+
+  document.getElementById("sos-big").addEventListener("click", () => {
+    // TODO: write to Firestore `emergencyAlerts` with { userId, location, timestamp }
+    const status = document.getElementById("alert-status");
+    status.className = "alert alert-danger";
+    status.textContent = "Alert sent — staff have been notified of your location.";
+  });
+
+  document.getElementById("lost-found-form").addEventListener("submit", (e) => {
+    e.preventDefault();
+    // TODO: write to Firestore `lostItems`
+    alert("Report submitted. Staff will follow up shortly.");
+    e.target.reset();
+  });
+</script>
+</body>
+</html>

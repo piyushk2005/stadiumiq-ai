@@ -1,0 +1,6 @@
+flask
+flask-cors
+gunicorn
+google-genai
+python-dotenv
+numpy

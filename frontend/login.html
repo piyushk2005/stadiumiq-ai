@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="en" data-bs-theme="dark">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sign in — StadiumIQ AI</title>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;500;600&family=IBM+Plex+Mono:wght@500&display=swap" rel="stylesheet">
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet">
+<link href="css/custom.css" rel="stylesheet">
+</head>
+<body class="d-flex align-items-center" style="min-height:100vh;">
+<div class="container" style="max-width:420px;">
+  <div class="glass-panel p-4">
+    <h1 class="h4 siq-display mb-1">Welcome to StadiumIQ AI</h1>
+    <p class="small mb-3" style="color:var(--siq-text-muted);">Sign in to find your seat, order food, and chat with the assistant.</p>
+
+    <ul class="nav nav-pills mb-3" id="auth-tabs">
+      <li class="nav-item"><button class="nav-link active" data-tab="signin">Sign In</button></li>
+      <li class="nav-item"><button class="nav-link" data-tab="signup">Sign Up</button></li>
+    </ul>
+
+    <div id="alert-box" class="alert d-none py-2 small" role="alert"></div>
+
+    <!-- SIGN IN -->
+    <form id="signin-form">
+      <input class="form-control mb-2" type="email" id="signin-email" placeholder="Email" required>
+      <input class="form-control mb-2" type="password" id="signin-password" placeholder="Password" required>
+      <button class="btn siq-btn-primary w-100 mb-2" type="submit">Sign In</button>
+      <button type="button" id="forgot-btn" class="btn btn-link btn-sm p-0" style="color:var(--siq-text-muted);">Forgot password?</button>
+    </form>
+
+    <!-- SIGN UP -->
+    <form id="signup-form" class="d-none">
+      <input class="form-control mb-2" type="text" id="signup-name" placeholder="Your name" required>
+      <input class="form-control mb-2" type="email" id="signup-email" placeholder="Email" required>
+      <input class="form-control mb-2" type="password" id="signup-password" placeholder="Password (min 8 characters)" minlength="8" required>
+      <button class="btn siq-btn-primary w-100" type="submit">Create Account</button>
+    </form>
+
+    <hr class="my-3" style="border-color: var(--siq-border);">
+    <button id="google-btn" class="btn btn-outline-light w-100">Continue with Google</button>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js"></script>
+<script type="module">
+  import { signUp, logIn, logInWithGoogle, resetPassword } from "./src/services/firebase.js";
+
+  const alertBox = document.getElementById("alert-box");
+  function showAlert(message, type = "danger") {
+    alertBox.className = `alert alert-${type} py-2 small`;
+    alertBox.textContent = message;
+  }
+
+  // Tab switching
+  document.querySelectorAll("#auth-tabs button").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      document.querySelectorAll("#auth-tabs button").forEach((b) => b.classList.remove("active"));
+      btn.classList.add("active");
+      const isSignup = btn.dataset.tab === "signup";
+      document.getElementById("signin-form").classList.toggle("d-none", isSignup);
+      document.getElementById("signup-form").classList.toggle("d-none", !isSignup);
+      alertBox.classList.add("d-none");
+    });
+  });
+
+  document.getElementById("signin-form").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    try {
+      await logIn(document.getElementById("signin-email").value, document.getElementById("signin-password").value);
+      window.location.href = "dashboard.html";
+    } catch (err) {
+      showAlert(friendlyError(err));
+    }
+  });
+
+  document.getElementById("signup-form").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    try {
+      await signUp(
+        document.getElementById("signup-email").value,
+        document.getElementById("signup-password").value,
+        document.getElementById("signup-name").value
+      );
+      window.location.href = "dashboard.html";
+    } catch (err) {
+      showAlert(friendlyError(err));
+    }
+  });
+
+  document.getElementById("google-btn").addEventListener("click", async () => {
+    try {
+      await logInWithGoogle();
+      window.location.href = "dashboard.html";
+    } catch (err) {
+      showAlert(friendlyError(err));
+    }
+  });
+
+  document.getElementById("forgot-btn").addEventListener("click", async () => {
+    const email = document.getElementById("signin-email").value;
+    if (!email) return showAlert("Enter your email above first, then click 'Forgot password?' again.");
+    try {
+      await resetPassword(email);
+      showAlert("Password reset email sent — check your inbox.", "success");
+    } catch (err) {
+      showAlert(friendlyError(err));
+    }
+  });
+
+  function friendlyError(err) {
+    const code = err.code || "";
+    if (code.includes("wrong-password") || code.includes("invalid-credential")) return "Incorrect email or password.";
+    if (code.includes("user-not-found")) return "No account found with that email.";
+    if (code.includes("email-already-in-use")) return "That email already has an account — try signing in instead.";
+    if (code.includes("weak-password")) return "Password is too weak — use at least 8 characters.";
+    return err.message || "Something went wrong. Please try again.";
+  }
+</script>
+</body>
+</html>
