@@ -10,7 +10,7 @@ from crowd_predictor import predict_density
 from ticket_validator import is_valid_ticket
 
 app = Flask(__name__)
-CORS(app)  # lock this down to your Firebase Hosting domain before the demo
+CORS(app, origins=["https://your-frontend-url.vercel.app"])
 
 
 @app.route("/api/ask-gemini", methods=["POST"])
